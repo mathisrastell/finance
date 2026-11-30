@@ -73,7 +73,8 @@ textarea{min-height:140px;font-size:.85rem}
 .tbl{display:grid;grid-template-columns:1.3fr 1fr 1.1fr 1.2fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .tbl.t6{grid-template-columns:1.3fr 1.1fr 1fr 1fr 1.1fr 96px;padding:10px 8px;min-width:700px}.tbl.hl{background:var(--fill);border-radius:6px}.tbl.t6>button{min-height:40px;padding:0 8px}
 .tbl.tp{grid-template-columns:1.6fr .8fr .9fr .9fr 1fr 1.1fr 44px;min-width:780px}.tbl.tp>.x{min-width:40px;min-height:40px}
-.tbl.tq{grid-template-columns:.9fr 2fr 1fr .8fr 44px;min-width:520px}.tbl.td{grid-template-columns:.9fr 2fr 1fr 44px;min-width:420px}.tbl.tq>span:nth-child(2),.tbl.td>span:nth-child(2){text-align:left}.tbl.tq>.x,.tbl.td>.x{min-width:40px;min-height:40px}
+.tbl.tq{grid-template-columns:.9fr 1.9fr 1fr .8fr 1fr 44px;min-width:640px}.tbl.td{grid-template-columns:.9fr 2fr 1fr 44px;min-width:420px}.tbl.tq>span:nth-child(2),.tbl.td>span:nth-child(2){text-align:left}.tbl.tq>.x,.tbl.td>.x{min-width:40px;min-height:40px}
+.tbl.off{opacity:.5}
 .tbl.th{border-top:0;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--mut)}
 .tbl>span:nth-child(n+2),.tbl>b{text-align:right}.tbl input{text-align:right;min-height:40px}
 .lg i{width:12px;height:12px;border-radius:2px}
@@ -112,7 +113,7 @@ var KEY="finances-v2";
 var S=load(), view="mois", ym=today().slice(0,7);
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.m)return mig(o)}}catch(e){}return mig({m:{},cats:DEF.slice(),goals:[]})}
-function mig(o){o.cats=o.cats||DEF.slice();o.goals=o.goals||[];o.icats=o.icats||["Salaire"];o.env=o.env||[];o.pf=o.pf||{acc:[],pos:[],snap:{}};o.pf.snap=o.pf.snap||{};o.pf.tx=o.pf.tx||[];o.pf.div=o.pf.div||[];o.pat=o.pat||{as:[],de:[]};o.env.forEach(function(e){e.type=e.type||"Compte";e.rate=e.rate||0;e.cap=e.cap||0;e.hist=e.hist||{};if(!Object.keys(e.hist).length)e.hist[(new Date()).toISOString().slice(0,7)]=e.bal});o.sim=o.sim||{};o.cls=o.cls||{};o.goals.forEach(function(g){g.alloc=g.alloc||{};g.date=g.date||""});for(var k in o.m){var m=o.m[k];m.c=m.c||{};if(!m.ic){m.ic={};if(m.inc!==undefined&&m.inc!=="")m.ic[o.icats[0]]=m.inc}delete m.inc}return o}
+function mig(o){o.cats=o.cats||DEF.slice();o.goals=o.goals||[];o.icats=o.icats||["Salaire"];o.env=o.env||[];o.pf=o.pf||{acc:[],pos:[],snap:{}};o.pf.snap=o.pf.snap||{};o.pf.tx=o.pf.tx||[];o.pf.div=o.pf.div||[];o.pf.pos.forEach(function(p){p.hist=p.hist||{};if(!Object.keys(p.hist).length&&p.upd)p.hist[p.upd]=p.price});o.pat=o.pat||{as:[],de:[]};o.env.forEach(function(e){e.type=e.type||"Compte";e.rate=e.rate||0;e.cap=e.cap||0;e.hist=e.hist||{};if(!Object.keys(e.hist).length)e.hist[(new Date()).toISOString().slice(0,7)]=e.bal});o.sim=o.sim||{};o.cls=o.cls||{};o.goals.forEach(function(g){g.alloc=g.alloc||{};g.date=g.date||""});for(var k in o.m){var m=o.m[k];m.c=m.c||{};if(!m.ic){m.ic={};if(m.inc!==undefined&&m.inc!=="")m.ic[o.icats[0]]=m.inc}delete m.inc}return o}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function eur(n){return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -453,34 +454,40 @@ function pfAt(m){var b=0;Object.keys(S.pf.snap).sort().forEach(function(k){if(k.
 function sval(k){var x=S.pf.snap[k];return x.sv!==undefined?x.sv:x.v}
 function fd(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}).replace(".","")}
 function dstr(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"2-digit"}).replace(".","")}
-function grabPrices(touch){S.pf.pos.forEach(function(p){var f=$("pr"+p.id);if(f&&f.value.trim()!==""){p.price=num(f.value);if(touch)p.upd=today()}})}
+function recPx(p,d,v){p.hist=p.hist||{};p.hist[d]=v}
+function grabPrices(touch){S.pf.pos.forEach(function(p){var f=$("pr"+p.id);if(f&&f.value.trim()!==""){p.price=num(f.value);if(touch){p.upd=today();recPx(p,today(),p.price)}}})}
 function savePrices(){grabPrices(true);pfSnap();save();render()}
 function pfFees(f){return S.pf.tx.filter(f||function(){return true}).reduce(function(a,t){return a+(t.fee||0)},0)}
 function pfDiv(f){return S.pf.div.filter(f||function(){return true}).reduce(function(a,d){return a+d.amt},0)}
-function accAdj(id,d){S.pf.acc.forEach(function(a){if(a.id===id)a.cash=(a.cash||0)+d})}
+function accAdj(id,d){S.pf.acc.forEach(function(a){if(a.id===id)a.cash=Math.max(0,Math.round(((a.cash||0)+d)*100)/100)})}
+function warn(t){$("msg").textContent=t;try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}}
+function cashShort(id,need){var a=S.pf.acc.filter(function(x){return x.id===id})[0],c=a?(a.cash||0):0;if(need>c+0.005){warn("Espèces insuffisantes : "+eur(c)+" disponibles sur "+(a?a.name:"le compte")+", il en faut "+eur(need)+". Décoche l’ajustement des espèces ou crédite d’abord le compte.");return true}return false}
 function chk(id,l,on){return'<label class="mut" style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="'+id+'" style="width:auto;min-height:0"'+(on?" checked":"")+'> '+l+'</label>'}
 function fld(id,l,extra){return'<div><label class="mut" for="'+id+'">'+l+'</label><input id="'+id+'" '+extra+'></div>'}
-function addAcc(){var n=$("pf_an").value.trim();if(!n){$("msg").textContent="Donne un nom au compte.";return}grabPrices(false);S.pf.acc.push({id:Date.now(),name:n,type:$("pf_at").value,cash:num($("pf_ac").value)||0,real:0});pfSnap();save();render()}
+function addAcc(){var n=$("pf_an").value.trim();if(!n){$("msg").textContent="Donne un nom au compte.";return}grabPrices(false);S.pf.acc.push({id:Date.now(),name:n,type:$("pf_at").value,cash:Math.max(0,num($("pf_ac").value)||0),real:0});pfSnap();save();render()}
 function addPos(){var a=+$("pf_pa").value,n=$("pf_pn").value.trim(),q=num($("pf_pq").value),u=num($("pf_pu").value),fee=num($("pf_pf").value)||0,d=$("pf_pd").value||today(),inc=$("pf_pi").checked,cs=$("pf_pc").value.trim()===""?u:num($("pf_pc").value);
   if(!a||!n||!(q>0)||!(u>0)){$("msg").textContent="Renseigne le compte, le nom, la quantité et le prix d’achat.";return}
-  grabPrices(false);var cost=q*u+(inc?0:fee),id=Date.now();
-  S.pf.pos.push({id:id,acc:a,name:n,tick:$("pf_pt").value.trim(),qty:q,pru:cost/q,price:cs,upd:today(),date:d});
+  var cost=q*u+(inc?0:fee),id=Date.now();
+  if($("pf_pk").checked&&cashShort(a,cost))return;
+  grabPrices(false);
+  var np={id:id,acc:a,name:n,tick:$("pf_pt").value.trim(),qty:q,pru:cost/q,price:cs,upd:today(),date:d,hist:{}};recPx(np,d,u);if(cs!==u)recPx(np,today(),cs);S.pf.pos.push(np);
   S.pf.tx.push({id:id+1,date:d,acc:a,pos:id,name:n,side:"buy",qty:q,px:u,fee:fee,incl:inc,real:0});
   if($("pf_pk").checked)accAdj(a,-cost);
   pfSnap();save();render()}
 function setPosF(id,k,v){grabPrices(false);S.pf.pos.forEach(function(p){if(p.id===id)p[k]=num(v)||0});pfSnap();save();render()}
-function setCash(id,v){grabPrices(false);S.pf.acc.forEach(function(a){if(a.id===id)a.cash=num(v)||0});pfSnap();save();render()}
+function setCash(id,v){grabPrices(false);S.pf.acc.forEach(function(a){if(a.id===id)a.cash=Math.max(0,num(v)||0)});pfSnap();save();render()}
 function delPos(id){grabPrices(false);S.pf.pos=S.pf.pos.filter(function(p){return p.id!==id});pfSnap();save();render()}
 function delAcc(id){S.pf.pos=S.pf.pos.filter(function(p){return p.acc!==id});S.pf.acc=S.pf.acc.filter(function(a){return a.id!==id});pfSnap();save();render()}
 function trade(side){grabPrices(false);var id=+$("pf_tp").value,q=num($("pf_tq").value),u=num($("pf_tu").value),fee=num($("pf_tf").value)||0,d=$("pf_td").value||today(),inc=$("pf_ti").checked;
   if(!id||!(q>0)||!(u>0)){$("msg").textContent="Choisis une ligne, une quantité et un prix.";return}
-  var p=S.pf.pos.filter(function(x){return x.id===id})[0];if(!p)return;var real=0,cash=0;
+  var p=S.pf.pos.filter(function(x){return x.id===id})[0];if(!p)return;var real=0,cash=0,ck=$("pf_tk").checked;
+  if(side>0&&ck&&cashShort(p.acc,q*u+(inc?0:fee)))return;
   if(side>0){var cost=q*u+(inc?0:fee);p.pru=(p.qty*p.pru+cost)/(p.qty+q);p.qty+=q;cash=-cost}
-  else{if(q>p.qty+1e-9){$("msg").textContent="Tu ne détiens que "+p.qty+" titres.";return}
+  else{if(q>p.qty+1e-9){warn("Tu ne détiens que "+p.qty+" titres.");return}
     var net=q*u-(inc?0:fee);real=net-q*p.pru;p.qty=Math.max(0,p.qty-q);cash=net;
     S.pf.acc.forEach(function(a){if(a.id===p.acc)a.real=(a.real||0)+real})}
-  if($("pf_tk").checked)accAdj(p.acc,cash);
-  if(d===today()){p.price=u;p.upd=today()}
+  if(ck)accAdj(p.acc,cash);
+  recPx(p,d,u);if(d===today()){p.price=u;p.upd=today()}
   S.pf.tx.push({id:Date.now(),date:d,acc:p.acc,pos:id,name:p.name,side:side>0?"buy":"sell",qty:q,px:u,fee:fee,incl:inc,real:real});
   pfSnap();save();render()}
 function delOp(id){grabPrices(false);S.pf.tx.forEach(function(t){if(t.id===id&&t.real)S.pf.acc.forEach(function(a){if(a.id===t.acc)a.real=(a.real||0)-t.real})});S.pf.tx=S.pf.tx.filter(function(t){return t.id!==id});save();render()}
@@ -492,6 +499,29 @@ function addDiv(){var v=$("pf_dl").value||"",m=num($("pf_dm").value),d=$("pf_dd"
   pfSnap();save();render()}
 function delDiv(id){grabPrices(false);S.pf.div=S.pf.div.filter(function(d){return d.id!==id});save();render()}
 function sg(x,d){return(x>=0?"+":"−")+eur(Math.abs(x))}
+var pxMode="pct";
+function setPxMode(m){grabPrices(false);pxMode=m;render()}
+function pxChart(){
+  var ps=S.pf.pos.filter(function(p){return p.qty>0&&p.hist&&Object.keys(p.hist).length}),ds={};
+  ps.forEach(function(p){Object.keys(p.hist).forEach(function(k){ds[k]=1})});var dl=Object.keys(ds).sort();
+  if(!ps.length||dl.length<2)return'<div class="empty">Chaque mise à jour des cours ajoute un point à la courbe de chaque action. Le graphique apparaîtra dès que tu auras enregistré des cours à deux dates différentes.</div>';
+  var T=function(k){return new Date(k+"T12:00:00").getTime()},t0=T(dl[0]),span=Math.max(1,T(dl[dl.length-1])-t0),pct=pxMode==="pct",all=pct?[0]:[];
+  var ser=ps.map(function(p){var ks=Object.keys(p.hist).sort(),f0=p.hist[ks[0]];
+    return{p:p,f:f0,c:PC[S.pf.pos.indexOf(p)%PC.length],pts:ks.map(function(k){var v=p.hist[k],y=pct&&f0>0?(v/f0-1)*100:v;all.push(y);return{t:T(k),y:y,raw:v}})}});
+  var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all);if(mx===mn){mx+=1;mn-=1}var pd=(mx-mn)*.08;mn-=pd;mx+=pd;
+  var X=function(t){return 42+(t-t0)/span*306},Y=function(v){return 10+(mx-v)/(mx-mn)*118},
+    F=function(v){return pct?(v>=0?"+":"−")+Math.abs(v).toFixed(Math.abs(v)<10?1:0).replace(".",",")+" %":eur0(v)};
+  var o='<svg viewBox="0 0 360 160" role="img" aria-label="Évolution des cours des actions">';
+  for(var i=0;i<=3;i++){var v=mn+(mx-mn)*i/3,y=Y(v);o+='<line x1="42" x2="352" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"/><text x="38" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+F(v)+'</text>'}
+  if(pct&&mn<0&&mx>0)o+='<line x1="42" x2="352" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--mut)" stroke-dasharray="3 3"/>';
+  [0,1/3,2/3,1].forEach(function(r){var d=new Date(t0+span*r).toISOString().slice(0,10);o+='<text x="'+(42+306*r).toFixed(1)+'" y="150" text-anchor="'+(r===0?"start":r===1?"end":"middle")+'" font-size="9" fill="var(--mut)">'+dstr(d)+'</text>'});
+  ser.forEach(function(q){var d=q.pts.map(function(x,i){return(i?"L":"M")+X(x.t).toFixed(1)+" "+Y(x.y).toFixed(1)}).join("");
+    o+='<path d="'+d+'" fill="none" stroke="'+q.c+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    q.pts.forEach(function(x){o+='<circle cx="'+X(x.t).toFixed(1)+'" cy="'+Y(x.y).toFixed(1)+'" r="2.8" fill="'+q.c+'"/>'})});
+  o+="</svg>";
+  var lg=ser.map(function(q){var l=q.pts[q.pts.length-1],vr=q.f>0?(l.raw/q.f-1)*100:0;
+    return'<div class="lg"><i style="background:'+q.c+'"></i><span>'+esc(q.p.name)+'</span><b>'+eur(l.raw)+' <span class="'+(vr>=0?"in":"out")+'">'+(vr>=0?"+":"−")+Math.abs(vr).toFixed(1).replace(".",",")+' %</span></b></div>'}).join("");
+  return'<div class="pills"><button class="'+(pct?"on":"")+'" onclick="setPxMode(\'pct\')">Variation en %</button><button class="'+(pct?"":"on")+'" onclick="setPxMode(\'eur\')">Cours en €</button></div>'+o+'<div style="margin-top:8px">'+lg+'</div><p class="mut" style="font-size:.85rem;margin:10px 0 0">Chaque point est un cours que tu as enregistré. En mode variation, chaque action part de 0 % à son premier cours enregistré, ce qui permet de comparer des actions de prix différents. À droite de chaque nom : le dernier cours et la variation depuis le premier.</p>'}
 function hBourse(){
   var t=pfTot(),pct=t.c>0?t.gain/t.c*100:0,last="",Y=today().slice(0,4),fe=pfFees(),dvT=pfDiv(),dvY=pfDiv(function(d){return d.date.slice(0,4)===Y}),feeBy={};
   S.pf.pos.forEach(function(p){if(p.upd>last)last=p.upd});S.pf.tx.forEach(function(x){feeBy[x.pos]=(feeBy[x.pos]||0)+(x.fee||0)});
@@ -500,9 +530,9 @@ function hBourse(){
   if(days!==null&&days>14)h+='<div class="card note">Les cours datent de '+days+' jours. Pense à les mettre à jour dans les tableaux ci-dessous.</div>';
   if(!S.pf.acc.length)h+='<div class="card empty">Ajoute d’abord ton PEA ou ton compte-titre, puis tes lignes de titres.</div>';
   S.pf.acc.forEach(function(a){
-    var ps=S.pf.pos.filter(function(p){return p.acc===a.id}),v=0,c=0,af=pfFees(function(x){return x.acc===a.id}),ad=pfDiv(function(x){return x.acc===a.id});ps.forEach(function(p){v+=p.qty*p.price;c+=p.qty*p.pru});
+    var ps=S.pf.pos.filter(function(p){return p.acc===a.id}).sort(function(x,y){return(x.qty>0?0:1)-(y.qty>0?0:1)}),v=0,c=0,af=pfFees(function(x){return x.acc===a.id}),ad=pfDiv(function(x){return x.acc===a.id});ps.forEach(function(p){v+=p.qty*p.price;c+=p.qty*p.pru});
     var gn=v-c,rows=ps.map(function(p){var g=p.qty*(p.price-p.pru),pc=p.pru>0?(p.price/p.pru-1)*100:0,cl2=g>=0?"in":"out",pf2=feeBy[p.id]||0;
-      return'<div class="tbl tp"><span>'+esc(p.name)+(p.tick?' <span class="mut">'+esc(p.tick)+"</span>":"")+'<br><span class="mut">'+(p.date?"depuis le "+dstr(p.date):"")+(pf2>0?(p.date?", ":"")+"frais "+eur(pf2):"")+'</span></span><input inputmode="decimal" aria-label="Quantité '+esc(p.name)+'" value="'+esc(p.qty)+'" onchange="setPosF('+p.id+',\'qty\',this.value)"><input inputmode="decimal" aria-label="Prix de revient '+esc(p.name)+'" value="'+esc(Math.round(p.pru*10000)/10000)+'" onchange="setPosF('+p.id+',\'pru\',this.value)"><input id="pr'+p.id+'" inputmode="decimal" aria-label="Cours '+esc(p.name)+'" value="'+esc(p.price)+'"><b>'+eur(p.qty*p.price)+'</b><span class="'+cl2+'">'+sg(g)+'<br><span class="mut">'+(pc>=0?"+":"−")+Math.abs(pc).toFixed(1).replace(".",",")+' %</span></span><button class="x" aria-label="Retirer '+esc(p.name)+'" onclick="delPos('+p.id+')">✕</button></div>'}).join("");
+      return'<div class="tbl tp'+(p.qty>0?"":" off")+'"><span>'+esc(p.name)+(p.tick?' <span class="mut">'+esc(p.tick)+"</span>":"")+'<br><span class="mut">'+(p.date?"depuis le "+dstr(p.date):"")+(pf2>0?(p.date?", ":"")+"frais "+eur(pf2):"")+'</span></span><input inputmode="decimal" aria-label="Quantité '+esc(p.name)+'" value="'+esc(p.qty)+'" onchange="setPosF('+p.id+',\'qty\',this.value)"><input inputmode="decimal" aria-label="Prix de revient '+esc(p.name)+'" value="'+esc(Math.round(p.pru*10000)/10000)+'" onchange="setPosF('+p.id+',\'pru\',this.value)"><input id="pr'+p.id+'" inputmode="decimal" aria-label="Cours '+esc(p.name)+'" value="'+esc(p.price)+'"><b>'+eur(p.qty*p.price)+'</b>'+(p.qty>0?'<span class="'+cl2+'">'+sg(g)+'<br><span class="mut">'+(pc>=0?"+":"−")+Math.abs(pc).toFixed(1).replace(".",",")+' %</span></span>':'<span class="mut">Soldée</span>')+'<button class="x" aria-label="Retirer '+esc(p.name)+'" onclick="delPos('+p.id+')">✕</button></div>'}).join("");
     h+='<div class="card wide"><div class="row" style="border:0;padding:0"><div><b>'+esc(a.name)+'</b> <span class="mut">'+esc(a.type)+'</span><br><span class="mut">Valeur '+eur(v+(a.cash||0))+', plus-value latente <span class="'+(gn>=0?"in":"out")+'">'+sg(gn)+"</span>"+(a.real?", réalisée "+sg(a.real):"")+'</span><br><span class="mut">Frais payés '+eur(af)+', dividendes reçus '+eur(ad)+'</span></div><button class="x" aria-label="Supprimer le compte" onclick="delAcc('+a.id+')">✕</button></div>'
       +'<div class="cin"><label for="ca'+a.id+'">Espèces du compte (€)</label><input id="ca'+a.id+'" inputmode="decimal" placeholder="0" value="'+esc(a.cash||"")+'" onchange="setCash('+a.id+',this.value)"></div>'
       +(ps.length?'<div style="overflow-x:auto"><div class="tbl tp th"><span>Titre</span><span>Quantité</span><span>PRU</span><span>Cours</span><span>Valeur</span><span>+/− latent</span><span></span></div>'+rows+'</div><div class="gl"><button class="go" onclick="savePrices()">Enregistrer les cours</button></div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Le PRU (prix de revient unitaire) inclut les frais d’achat.</p>':'<div class="empty">Aucune ligne dans ce compte. Ajoute des titres plus bas.</div>')+'</div>'});
@@ -514,15 +544,17 @@ function hBourse(){
     if(t.cash>0){vals.push(t.cash);names.push("Espèces")}
     h+='<div class="card wide"><h2>Répartition du portefeuille</h2>'+pieHTML(vals,names,"portefeuille")+'</div>';
   }
+  if(S.pf.pos.length)h+='<div class="card wide"><h2>Évolution des cours</h2>'+pxChart()+'</div>';
   var ks=Object.keys(S.pf.snap).sort().slice(-60);
   h+='<div class="card wide"><h2>Évolution du portefeuille</h2>';
   if(ks.length<2)h+='<div class="empty">Chaque enregistrement des cours ajoute un point. La courbe apparaîtra dès ta deuxième mise à jour.</div>';
   else{var st=Math.ceil(ks.length/8);h+=lineSVG([{v:ks.map(function(k){return S.pf.snap[k].c}),c:"var(--mut)",d:"5 5"},{v:ks.map(function(k){return S.pf.snap[k].v}),c:"var(--c1)"}],ks.map(function(k,i){return i%st===0?fd(k):""}),undefined,true)+'<div class="mut" style="font-size:.9rem;margin-top:6px">Trait plein : valeur du portefeuille. Pointillés : montant investi. L’écart entre les deux est ta plus-value.</div>'}
   h+='</div>';
   var ops=S.pf.tx.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id}).slice(0,30),dvs=S.pf.div.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id}).slice(0,30);
+  var rl=S.pf.tx.reduce(function(a,x){return a+(x.real||0)},0),rlY=S.pf.tx.filter(function(x){return x.date.slice(0,4)===Y}).reduce(function(a,x){return a+(x.real||0)},0);
   h+='<div class="card wide"><h2>Historique des opérations</h2>';
   if(!ops.length)h+='<div class="empty">Aucune opération enregistrée. Les achats et ventes que tu saisis apparaissent ici.</div>';
-  else h+='<div style="overflow-x:auto"><div class="tbl tq th"><span>Date</span><span>Opération</span><span>Montant</span><span>Frais</span><span></span></div>'+ops.map(function(o){return'<div class="tbl tq"><span>'+dstr(o.date)+'</span><span><b>'+(o.side==="buy"?"Achat":"Vente")+"</b> "+esc(o.name)+'<br><span class="mut">'+o.qty+" × "+eur(o.px)+(o.side==="sell"&&o.real?", plus-value "+sg(o.real):"")+'</span></span><span>'+eur(o.qty*o.px)+'</span><span class="'+(o.fee>0?"out":"mut")+'">'+eur(o.fee||0)+'</span><button class="x" aria-label="Retirer cette opération de l’historique" onclick="delOp('+o.id+')">✕</button></div>'}).join("")+'</div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Retirer une opération de l’historique ne modifie pas la ligne : corrige la quantité ou le PRU dans le tableau du compte si besoin.</p>';
+  else h+=R2("Profit réalisé au total",sg(rl),rl>=0?"in":"out","dont "+sg(rlY)+" en "+Y+", frais de vente déduits")+'<div style="overflow-x:auto"><div class="tbl tq th"><span>Date</span><span>Opération</span><span>Montant</span><span>Frais</span><span>Profit réalisé</span><span></span></div>'+ops.map(function(o){return'<div class="tbl tq"><span>'+dstr(o.date)+'</span><span><b>'+(o.side==="buy"?"Achat":"Vente")+"</b> "+esc(o.name)+'<br><span class="mut">'+o.qty+" × "+eur(o.px)+'</span></span><span>'+eur(o.qty*o.px)+'</span><span class="'+(o.fee>0?"out":"mut")+'">'+eur(o.fee||0)+'</span>'+(o.side==="sell"?(function(){var nt=o.qty*o.px-(o.incl?0:(o.fee||0)),cb=nt-o.real,pc=cb>0?o.real/cb*100:null;return'<span class="'+(o.real>=0?"in":"out")+'"><b>'+sg(o.real)+'</b>'+(pc!==null?'<br><span class="mut">'+(pc>=0?"+":"−")+Math.abs(pc).toFixed(1).replace(".",",")+" %</span>":"")+'</span>'})():'<span class="mut">—</span>')+'<button class="x" aria-label="Retirer cette opération de l’historique" onclick="delOp('+o.id+')">✕</button></div>'}).join("")+'</div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Retirer une opération de l’historique ne modifie pas la ligne : corrige la quantité ou le PRU dans le tableau du compte si besoin.</p>';
   h+='</div><div class="card wide"><h2>Dividendes reçus</h2>';
   if(!dvs.length)h+='<div class="empty">Aucun dividende enregistré.</div>';
   else h+='<div style="overflow-x:auto"><div class="tbl td th"><span>Date</span><span>Source</span><span>Montant</span><span></span></div>'+dvs.map(function(d){var a=S.pf.acc.filter(function(x){return x.id===d.acc})[0];return'<div class="tbl td"><span>'+dstr(d.date)+'</span><span>'+esc(d.name||"Compte entier")+'<br><span class="mut">'+esc(a?a.name:"")+'</span></span><b class="in">+'+eur(d.amt)+'</b><button class="x" aria-label="Retirer ce dividende" onclick="delDiv('+d.id+')">✕</button></div>'}).join("")+'</div>';
